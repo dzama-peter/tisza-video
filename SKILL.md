@@ -86,7 +86,7 @@ Logo, two official variants (team decision): `assets/tisza-frakcio-logo-vertical
 - **Fixed framing per camera shot.** The vertical crop stays fixed within a shot (one crop position per shot, centred on the speaker's range); a crop that tracks frame by frame makes the picture "slide" and stutter.
 - **Reordered sentences from the same camera shot** make a jump cut: make it deliberate with a ~12% punch-in on the face for the later part (keep the same zoom through the tail).
 - Make sure the source footage after the last word has no camera cut inside the tail window (scene-detect it).
-- Close every reel with the **official outro** (`FRAKCIO_PACKSHOT_allo_*.mov`, vertical, 4.5 s — convert ProRes to H.264 first). Don't trim or alter it.
+- Close every reel with the **official outro** (vertical, 4.5 s). It is bundled as H.264 in `assets/outro-25fps.mp4` and `assets/outro-30fps.mp4`; use the one matching the source frame rate (`build.py` picks it automatically). Only for another frame rate or a new packshot, convert `FRAKCIO_PACKSHOT_allo_*.mov` (ProRes) to H.264 and put it in `<job>/work/outro.mp4`. Don't trim or alter it.
 
 ## 6. Sound
 
@@ -162,3 +162,5 @@ Pipeline: copy `scripts/*.py` into `<job>/work/`, then `make_vertical.py` → `b
 - `scripts/finalize.py` — two-pass −14 LUFS / −1 dBTP normalisation into `kesz/`, with a limiter that lowers its ceiling until the AAC file measures ≤ −1 dBTP.
 - `references/example-reels.json` and `references/example-gfx/` — the six reels' specs and graphics layers as worked examples (stamp + red strike, struck-out icon cards, chain, poster tear + data cards, hospital windows, price tag on a panel).
 - `assets/tisza-frakcio-logo-vertical-blue.png`, `assets/tisza-frakcio-logo-vertical-grey.png` — the logo for light / dark footage.
+- `assets/outro-25fps.mp4`, `assets/outro-30fps.mp4` — the official outro, H.264 1080×1920.
+- `assets/sfx/` — the team's recurring effects: `whoosh.mp3` (transition into the outro), `click-soft.mp3`, `pop.mp3`, `stamp.mp3`, `riser.mp3`, `bassdrop.mp3`, `whimpact.mp3`, `sfx_002/005/006/009/010.mp3`. Refer to them by file name in `reels.json`; `build.py` takes any file it doesn't find in `<job>/work/` from `~/.claude/skills/tisza-video/assets/` (logo, outro, sfx, music), so don't copy them into each job. A file of the same name in `<job>/work/` overrides the bundled one.

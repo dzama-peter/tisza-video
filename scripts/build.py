@@ -9,11 +9,12 @@ Expected layout:
   <job>/work/transcript.json      faster-whisper segments with word timings [{words:[{w,s,e}]}]
   <job>/work/speech_vertical.mp4  the speech at 1080x1920, made by make_vertical.py (fixed crop per camera shot,
                                   source frame rate, short GOP)
-  <job>/work/outro.mp4            official outro converted to H.264 1080x1920
+  <job>/work/outro.mp4            optional override; by default the skill's assets/outro-25fps.mp4 / -30fps.mp4
+                                  is used, picked by the speech's frame rate
   <job>/work/gfx/<reel-id>.html   graphics layer per reel; {{t:SRC}} / {{t:SRC+off}} = output time of a
                                   source second, {{D}} = outro start, {{rest:SRC}} = time left until {{D}}
   <job>/work/reels.json           one spec per reel (see references/example-reels.json)
-  <job>/work/<sfx>.mp3, whoosh.mp3, music tracks
+  <job>/work/<sfx>.mp3, music tracks  sfx not found here come from ~/.claude/skills/tisza-video/assets/sfx/
 
 Spec keys: dir, segments[{src:[a,b], hl:[words], zoom?, raw?, fix_a?, fix_b?}], nocap[[a,b]],
 insert_at[t], logo_off[[a,b]] (full-screen graphics), sfx[{file, at, vol, lane?}],
@@ -37,9 +38,8 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ROOT)
 from edges import rms_db, quiet_edge  # noqa: E402
 BASE = os.path.dirname(ROOT)
-SKILL_ASSETS = os.path.join(os.path.dirname(ROOT), "assets")  # when run from the skill folder itself
+SKILL_ASSETS = os.path.join(os.path.expanduser("~"), ".claude", "skills", "tisza-video", "assets")
 W, H = 1080, 1920
-OUTRO = 4.52
 JOB = json.load(open(os.path.join(ROOT, "job.json"), encoding="utf-8"))
 NAME, TITLE = JOB["name"], JOB["title"]
 SPEECH = os.path.join(ROOT, "speech_vertical.mp4")
@@ -53,6 +53,25 @@ def probe_fps(path):
 
 
 FPS = probe_fps(SPEECH)
+
+
+def asset(name):
+    """A file from <job>/work/ if present (job-specific override), else from the skill's assets/ or assets/sfx/."""
+    for d in (ROOT, SKILL_ASSETS, os.path.join(SKILL_ASSETS, "sfx")):
+        f = os.path.join(d, name)
+        if os.path.exists(f):
+            return f
+    raise SystemExit(f"{name} not found in {ROOT} or {SKILL_ASSETS}")
+
+
+def outro_file():
+    if os.path.exists(os.path.join(ROOT, "outro.mp4")):
+        return os.path.join(ROOT, "outro.mp4")
+    return asset(f"outro-{round(FPS)}fps.mp4")  # bundled outros: 25 and 30 fps, matched to the speech
+
+
+OUTRO = round(float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                                    outro_file()], capture_output=True, text=True, check=True).stdout), 3)
 
 words_all = []
 for seg in json.load(open(os.path.join(ROOT, "transcript.json"), encoding="utf-8")):
@@ -350,9 +369,9 @@ def build(rid, spec):
     shutil.copy(logo_file(), os.path.join(proj, "assets", "logo.png"))
     outro = os.path.join(proj, "assets", "outro.mp4")
     if not os.path.exists(outro):
-        shutil.copy(os.path.join(ROOT, "outro.mp4"), outro)
+        shutil.copy(outro_file(), outro)
     for x in spec.get("sfx", []):
-        shutil.copy(os.path.join(ROOT, x["file"]), os.path.join(proj, "assets", "sfx", x["file"]))
+        shutil.copy(asset(x["file"]), os.path.join(proj, "assets", "sfx", x["file"]))
     for f in spec.get("copy", []):
         shutil.copy(f["from"], os.path.join(proj, f["to"]))
 
@@ -364,7 +383,7 @@ def build(rid, spec):
     m = spec.get("music")
     if m:  # bed cut to the reel's exact length: -30 LUFS, 3 s fade in, 3.5 s fade out
         n = dur - m.get("at", 0)
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(m["offset"]), "-t", f"{n:.3f}", "-i", os.path.join(ROOT, m["track"]), "-vn",
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(m["offset"]), "-t", f"{n:.3f}", "-i", asset(m["track"]), "-vn",
                         "-af", f"loudnorm=I=-30:TP=-6:LRA=7,afade=t=in:d=3:curve=qsin,afade=t=out:st={n - 3.5:.3f}:d=3.5:curve=qsin",
                         "-ar", "48000", "-c:a", "aac", "-b:a", "160k", os.path.join(proj, "assets", m["file"])], check=True)
     open(os.path.join(proj, "compositions", "captions.html"), "w", encoding="utf-8").write(captions_html(groups))
@@ -386,14 +405,14 @@ def build(rid, spec):
     wipe_at = round(max(speech_len - 0.05, outro_at - 0.6), 3)
     spec.setdefault("sfx", [])
     spec["sfx"] = [x for x in spec["sfx"] if x["file"] != "whoosh.mp3"] + [{"file": "whoosh.mp3", "at": round(wipe_at + 0.05, 3), "vol": 0.3, "lane": 1}]
-    shutil.copy(os.path.join(ROOT, "whoosh.mp3"), os.path.join(proj, "assets", "sfx", "whoosh.mp3"))
+    shutil.copy(asset("whoosh.mp3"), os.path.join(proj, "assets", "sfx", "whoosh.mp3"))
     audio = []
     for x in spec["sfx"]:
         if isinstance(x["at"], str):
             x["at"] = float(subst(x["at"], segs, {}))
     for i, x in enumerate(spec["sfx"]):
         d = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
-                                  os.path.join(ROOT, x["file"])], capture_output=True, text=True).stdout)
+                                  asset(x["file"])], capture_output=True, text=True).stdout)
         d = min(d, dur - x["at"])
         audio.append(f'      <audio id="sfx{i}" class="clip" src="assets/sfx/{x["file"]}" data-start="{x["at"]:.3f}" data-duration="{d:.3f}" '
                      f'data-track-index="{5 + x.get("lane", 0)}" data-volume="{x.get("vol", 0.5)}"></audio>')
