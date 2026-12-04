@@ -1,0 +1,45 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; pointer-events: none; font-family: 'Poppins', sans-serif; color: #fff; }
+    #r2-stamp { position: absolute; left: 0; right: 0; top: 740px; height: 250px; display: flex; align-items: center; justify-content: center; }
+    #r2-st { border: 10px solid #EDEDED; padding: 10px 46px; font-size: 128px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: #EDEDED; background: rgba(14,22,61,.55); position: relative; }
+    #r2-x { position: absolute; left: -30px; right: -30px; top: 50%; height: 16px; margin-top: -8px; background: #ED4551; border-radius: 8px; transform-origin: left center; }
+    #r2-chain { position: absolute; left: 150px; right: 150px; top: 700px; height: 300px; display: flex; flex-direction: column; align-items: stretch; }
+    .lk { height: 56px; border: 4px solid #88E8FF; border-radius: 32px; background: #0E163D; display: flex; align-items: center; justify-content: center;
+          font-size: 31px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.01em; }
+    .lk .fill { position: absolute; inset: 0; border-radius: 28px; background: #88E8FF; opacity: 0; }
+    .lk span { position: relative; }
+    .lk { position: relative; overflow: hidden; }
+    .jn { width: 22px; height: 16px; margin: 0 auto; border-left: 6px solid #88E8FF; border-right: 6px solid #88E8FF; transform-origin: top center; }
+  </style>
+  <div id="root" data-composition-id="gfx" data-width="1080" data-height="1920">
+    <div id="r2-stamp" class="clip" data-start="{{t:164.40}}" data-duration="2.6">
+      <div id="r2-st">Jelszó<div id="r2-x"></div></div>
+    </div>
+    <div id="r2-chain" class="clip" data-start="{{t:174.70}}" data-duration="{{rest:174.70}}">
+      <div id="r2-l1" class="lk"><div class="fill"></div><span>Családtervezés</span></div>
+      <div id="r2-j1" class="jn"></div>
+      <div id="r2-l2" class="lk"><div class="fill"></div><span>Fogamzásgátlás</span></div>
+      <div id="r2-j2" class="jn"></div>
+      <div id="r2-l3" class="lk"><div class="fill"></div><span>Várandósgondozás</span></div>
+      <div id="r2-j3" class="jn"></div>
+      <div id="r2-l4" class="lk"><div class="fill"></div><span>Szülés utáni támogatás</span></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#r2-st", { opacity: 0, scale: 2.2, rotation: -10 }, { opacity: 1, scale: 1, rotation: -6, duration: 0.22, ease: "power4.in" }, {{t:165.22}} - 0.2);
+    tl.fromTo("#r2-x", { scaleX: 0 }, { scaleX: 1, duration: 0.28, ease: "power3.out" }, {{t:165.22}} + 0.12);
+    tl.to("#r2-st", { opacity: 0, scale: 0.96, filter: "blur(6px)", duration: 0.3, ease: "power2.in" }, {{t:166.70}});
+    const at = [{{t:174.84}}, {{t:176.28}}, {{t:179.04}}, {{t:180.78}}];
+    at.forEach((t, i) => {
+      tl.fromTo("#r2-l" + (i + 1), { opacity: 0, y: -26 }, { opacity: 1, y: 0, duration: 0.35, ease: "back.out(1.6)" }, t - 0.05);
+      if (i > 0) tl.fromTo("#r2-j" + i, { scaleY: 0 }, { scaleY: 1, duration: 0.18, ease: "power3.out" }, t - 0.1);
+    });
+    tl.set(["#r2-j1", "#r2-j2", "#r2-j3"], { scaleY: 0 }, 0);
+    tl.to("#r2-chain .fill", { opacity: 1, duration: 0.3, stagger: 0.08, ease: "power2.out" }, {{t:183.08}});
+    tl.to("#r2-chain .lk span", { color: "#0E163D", duration: 0.3, stagger: 0.08, ease: "power2.out" }, {{t:183.08}});
+    tl.to("#r2-chain", { opacity: 0, duration: 0.3, ease: "power2.in" }, {{D}} - 0.35);
+    window.__timelines["gfx"] = tl;
+  </script>
+</template>

@@ -1,0 +1,330 @@
+{
+ "r1": {
+  "dir": "reel1-szurovizsgalat",
+  "segments": [
+   {
+    "src": [
+     125.3,
+     131.05
+    ],
+    "hl": [
+     "hét"
+    ]
+   },
+   {
+    "src": [
+     131.05,
+     155.45
+    ],
+    "hl": [
+     "hibája",
+     "felelőssége",
+     "szűrőpont.",
+     "egyenetlen.",
+     "olcsóbb",
+     "méhnyakrák"
+    ]
+   }
+  ],
+  "nocap": [
+   [
+    0,
+    3.4
+   ],
+   [
+    5.7,
+    8.2
+   ]
+  ],
+  "insert_at": [
+   8.6
+  ],
+  "sfx": [
+   {
+    "file": "click-soft.mp3",
+    "at": 0.12,
+    "vol": 0.45
+   },
+   {
+    "file": "click-soft.mp3",
+    "at": 6.0,
+    "vol": 0.45
+   },
+   {
+    "file": "click-soft.mp3",
+    "at": "{{t:137.24}}",
+    "vol": 0.4
+   },
+   {
+    "file": "click-soft.mp3",
+    "at": "{{t:139.14}}",
+    "vol": 0.4
+   },
+   {
+    "file": "click-soft.mp3",
+    "at": "{{t:144.48}}",
+    "vol": 0.4
+   },
+   {
+    "file": "click-soft.mp3",
+    "at": "{{t:146.66}}",
+    "vol": 0.4
+   }
+  ],
+  "music": {
+   "file": "music_r1.m4a",
+   "at": 0,
+   "vol": 1,
+   "track": "music_dl2/Peaceful_Desolation.mp3",
+   "offset": 4.0
+  },
+  "logo_off": [
+   [
+    0,
+    3.3
+   ],
+   [
+    5.75,
+    8.05
+   ]
+  ]
+ },
+ "r2": {
+  "dir": "reel2-gyermekvallalas",
+  "segments": [
+   {
+    "src": [
+     163.2,
+     184.5
+    ],
+    "hl": [
+     "legfontosabb",
+     "biztonságos",
+     "láncnak"
+    ]
+   }
+  ],
+  "insert_at": [
+   3.4
+  ],
+  "sfx": [
+   {
+    "file": "sfx_005.mp3",
+    "at": "{{t:165.22}}",
+    "vol": 0.55
+   },
+   {
+    "file": "sfx_005.mp3",
+    "at": "{{t:174.84}}",
+    "vol": 0.35
+   },
+   {
+    "file": "sfx_005.mp3",
+    "at": "{{t:176.28}}",
+    "vol": 0.35
+   },
+   {
+    "file": "sfx_005.mp3",
+    "at": "{{t:179.04}}",
+    "vol": 0.35
+   },
+   {
+    "file": "sfx_005.mp3",
+    "at": "{{t:180.78}}",
+    "vol": 0.35
+   }
+  ],
+  "music": {
+   "file": "music_r2.m4a",
+   "at": 0,
+   "vol": 1,
+   "track": "music_dl2/Eternal_Hope.mp3",
+   "offset": 78.0
+  }
+ },
+ "r3": {
+  "dir": "reel3-plakat",
+  "segments": [
+   {
+    "src": [
+     247.95,
+     278.45
+    ],
+    "hl": [
+     "eredményei",
+     "születésszám,",
+     "csapás.",
+     "rekordmagas"
+    ]
+   }
+  ],
+  "insert_at": [
+   9.0
+  ],
+  "sfx": [
+   {
+    "file": "sfx_002.mp3",
+    "at": "{{t:252.30}}",
+    "vol": 0.55
+   }
+  ],
+  "music": {
+   "file": "music_r3.m4a",
+   "at": 0,
+   "vol": 1,
+   "track": "music_dl2/Sincerely.mp3",
+   "offset": 0.3
+  },
+  "tail": 0.62
+ },
+ "r4": {
+  "dir": "reel4-elso-szules",
+  "segments": [
+   {
+    "src": [
+     291.62,
+     294.12
+    ],
+    "hl": [
+     "második"
+    ]
+   },
+   {
+    "src": [
+     281.1,
+     302.85
+    ],
+    "hl": [
+     "állami",
+     "traumatikus,"
+    ],
+    "zoom": 1.12
+   }
+  ],
+  "insert_at": [
+   3.0
+  ],
+  "sfx": [
+   {
+    "file": "sfx_009.mp3",
+    "at": 13.6,
+    "vol": 0.05,
+    "lane": 0
+   }
+  ],
+  "music": {
+   "file": "music_r4.m4a",
+   "at": 0,
+   "vol": 1,
+   "track": "music_dl2/Simple_Duet.mp3",
+   "offset": 0.3
+  },
+  "logo_off": [
+   [
+    "{{t:294.24-1.45}}",
+    "{{t:294.24+6.15}}"
+   ]
+  ]
+ },
+ "r5": {
+  "dir": "reel5-hol-szulettel",
+  "segments": [
+   {
+    "src": [
+     324.7,
+     344.55
+    ],
+    "hl": [
+     "egészsége,",
+     "megelőzéshez,",
+     "ellátáshoz",
+     "méltósághoz.",
+     "jövőjéért"
+    ]
+   }
+  ],
+  "insert_at": [
+   7.4
+  ],
+  "sfx": [
+   {
+    "file": "pop.mp3",
+    "at": "{{t:327.00}}",
+    "vol": 0.4
+   },
+   {
+    "file": "pop.mp3",
+    "at": "{{t:328.08}}",
+    "vol": 0.4
+   },
+   {
+    "file": "pop.mp3",
+    "at": "{{t:329.32}}",
+    "vol": 0.4
+   }
+  ],
+  "music": {
+   "file": "music_r5.m4a",
+   "at": 0,
+   "vol": 1,
+   "track": "music_dl2/Inspired.mp3",
+   "offset": 0.3
+  }
+ },
+ "r6": {
+  "dir": "reel6-luxuscikk",
+  "segments": [
+   {
+    "src": [
+     317.52,
+     320.55
+    ],
+    "hl": [
+     "luxuscikk."
+    ]
+   },
+   {
+    "src": [
+     306.12,
+     320.6
+    ],
+    "hl": [
+     "tízezrei",
+     "luxuscikk."
+    ]
+   }
+  ],
+  "insert_at": [
+   3.3
+  ],
+  "sfx": [
+   {
+    "file": "sfx_010.mp3",
+    "at": 0.55,
+    "vol": 0.4
+   },
+   {
+    "file": "sfx_002.mp3",
+    "at": 2.35,
+    "vol": 0.5
+   },
+   {
+    "file": "sfx_010.mp3",
+    "at": "{{t:314.74}}",
+    "vol": 0.35
+   },
+   {
+    "file": "sfx_002.mp3",
+    "at": "{{t:316.30}}",
+    "vol": 0.45
+   }
+  ],
+  "music": {
+   "file": "music_r6.m4a",
+   "at": 0,
+   "vol": 1,
+   "track": "music_dl2/Rumination.mp3",
+   "offset": 43.0
+  }
+ }
+}

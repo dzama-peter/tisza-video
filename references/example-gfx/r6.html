@@ -1,0 +1,38 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; pointer-events: none; font-family: 'Poppins', sans-serif; color: #fff; }
+    /* word + tag sit on a navy panel so the tag points only at the word, never at a person in the footage */
+    .stage { position: absolute; left: 60px; right: 60px; top: 740px; height: 250px; background: #0E163D; border-radius: 28px; }
+    .word { position: absolute; left: 48px; top: 0; bottom: 0; display: flex; align-items: center; font-weight: 800;
+            text-transform: uppercase; font-size: 100px; line-height: 1; }
+    .tag { position: absolute; right: 40px; top: 65px; width: 250px; height: 120px; transform-origin: 18px 60px; }
+  </style>
+  <div id="root" data-composition-id="gfx" data-width="1080" data-height="1920">
+    <div id="r6-s1" class="stage clip" data-start="0.1" data-duration="2.9" data-layout-allow-overflow data-layout-allow-overlap>
+      <div id="r6-w1" class="word">Méltóság</div>
+      <svg id="r6-t1" class="tag" viewBox="0 0 250 120"><path d="M40 6 H238 a8 8 0 0 1 8 8 V106 a8 8 0 0 1 -8 8 H40 L4 60 Z" fill="#88E8FF"/><circle cx="30" cy="60" r="9" fill="#0E163D"/>
+        <text x="142" y="76" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="44" fill="#0E163D">LUXUS</text></svg>
+    </div>
+    <div id="r6-s2" class="stage clip" data-start="{{t:313.50}}" data-duration="3.4" data-layout-allow-overflow data-layout-allow-overlap>
+      <div id="r6-w2" class="word">Higiénia</div>
+      <svg id="r6-t2" class="tag" viewBox="0 0 250 120"><path d="M40 6 H238 a8 8 0 0 1 8 8 V106 a8 8 0 0 1 -8 8 H40 L4 60 Z" fill="#88E8FF"/><circle cx="30" cy="60" r="9" fill="#0E163D"/>
+        <text x="142" y="76" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="44" fill="#0E163D">LUXUS</text></svg>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // dignity: word lands, tag swings on (register), then is torn off (tear)
+    tl.fromTo("#r6-s1", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35, ease: "expo.out" }, 0.1);
+    tl.fromTo("#r6-w1", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out" }, 0.12);
+    tl.fromTo("#r6-t1", { opacity: 0, rotation: -70, y: -60 }, { opacity: 1, rotation: 8, y: 0, duration: 0.7, ease: "elastic.out(1, 0.55)" }, 0.45);
+    tl.to("#r6-t1", { rotation: 50, x: 30, y: 200, opacity: 0, duration: 0.45, ease: "power3.in" }, 2.3);
+    tl.to("#r6-s1", { opacity: 0, duration: 0.2, ease: "power2.in" }, 2.75);
+    // hygiene: same move
+    tl.fromTo("#r6-s2", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35, ease: "expo.out" }, {{t:313.50}});
+    tl.fromTo("#r6-w2", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out" }, {{t:313.55}});
+    tl.fromTo("#r6-t2", { opacity: 0, rotation: -70, y: -60 }, { opacity: 1, rotation: 8, y: 0, duration: 0.7, ease: "elastic.out(1, 0.55)" }, {{t:314.70}});
+    tl.to("#r6-t2", { rotation: 50, x: 30, y: 200, opacity: 0, duration: 0.45, ease: "power3.in" }, {{t:316.25}});
+    tl.to("#r6-s2", { opacity: 0, duration: 0.2, ease: "power2.in" }, {{t:316.90}} - 0.25);
+    window.__timelines["gfx"] = tl;
+  </script>
+</template>

@@ -1,0 +1,36 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; pointer-events: none; font-family: 'Poppins', sans-serif; color: #fff; }
+    #r5-cards { position: absolute; left: 60px; right: 60px; top: 750px; height: 240px; display: flex; gap: 24px; }
+    .cd { flex: 1; background: #0E163D; border-radius: 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 0 14px; }
+    .cd .lb { font-size: 29px; font-weight: 700; text-transform: uppercase; text-align: center; line-height: 1.15; }
+    #r5-line { position: absolute; left: -20px; right: -20px; top: 132px; height: 16px; border-radius: 8px; background: #ED4551; transform-origin: left center; }
+  </style>
+  <div id="root" data-composition-id="gfx" data-width="1080" data-height="1920">
+    <div id="r5-cards" class="clip" data-start="{{t:326.90}}" data-duration="4.7" data-layout-allow-overflow>
+      <div id="r5-c1" class="cd">
+        <svg width="84" height="110" viewBox="0 0 84 110"><path d="M42 106 C20 74 6 58 6 40 a36 36 0 0 1 72 0 c0 18 -14 34 -36 66z" fill="#88E8FF"/><circle cx="42" cy="40" r="14" fill="#0E163D"/></svg>
+        <div class="lb">Hol<br />született</div>
+      </div>
+      <div id="r5-c2" class="cd">
+        <svg width="120" height="100" viewBox="0 0 120 100"><rect x="4" y="14" width="112" height="80" rx="14" fill="#88E8FF"/><rect x="74" y="40" width="46" height="30" rx="10" fill="#0E163D"/><circle cx="90" cy="55" r="6" fill="#88E8FF"/></svg>
+        <div class="lb">Mennyit<br />keres</div>
+      </div>
+      <div id="r5-c3" class="cd">
+        <svg width="140" height="100" viewBox="0 0 140 100"><path d="M4 96 V56 L30 34 L56 56 V96 Z M60 96 V40 L74 22 L88 40 V96 Z M92 96 V60 L114 44 L136 60 V96 Z" fill="#88E8FF"/><rect x="70" y="4" width="8" height="22" fill="#88E8FF"/></svg>
+        <div class="lb">Melyik<br />településen él</div>
+      </div>
+      <div id="r5-line"></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    [[1, {{t:327.00}}], [2, {{t:328.08}}], [3, {{t:329.32}}]].forEach(([i, t]) => {
+      tl.fromTo("#r5-c" + i, { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.7)" }, t - 0.04);
+    });
+    tl.fromTo("#r5-line", { scaleX: 0 }, { scaleX: 1, duration: 0.45, ease: "power3.inOut" }, {{t:330.54}});
+    tl.to(".cd", { opacity: 0.45, duration: 0.3, ease: "power2.out" }, {{t:330.80}});
+    tl.to("#r5-cards", { opacity: 0, duration: 0.3, ease: "power2.in" }, {{t:331.60}} - 0.35);
+    window.__timelines["gfx"] = tl;
+  </script>
+</template>
