@@ -1,0 +1,20 @@
+#!/bin/sh
+# Rebuild tisza-video.zip on the Desktop and open claude.ai's Skills page, so the chat copy can be re-uploaded.
+# Never blocks the push.
+if command -v powershell.exe >/dev/null 2>&1; then
+  desk=$(powershell.exe -NoProfile -Command "[Environment]::GetFolderPath('Desktop')" | tr -d '\r')
+else
+  desk="$HOME/Desktop"
+fi
+zip="$desk/tisza-video.zip"
+# committed files only (no .git, no ignored files); .gitattributes keeps repo-only files out
+if git archive --format=zip --prefix=tisza-video/ -o "$zip" HEAD; then
+  echo "tisza-video: zip rebuilt -> $zip  (upload it: claude.ai > Settings > Capabilities > Skills)"
+  url="https://claude.ai/settings/capabilities"
+  if command -v powershell.exe >/dev/null 2>&1; then powershell.exe -NoProfile -Command "Start-Process '$url'"
+  elif command -v open >/dev/null 2>&1; then open "$url"
+  else xdg-open "$url" >/dev/null 2>&1; fi
+else
+  echo "tisza-video: could not build the zip (push continues)"
+fi
+exit 0
