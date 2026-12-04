@@ -6,7 +6,10 @@ Claude Code skill: TISZA-frakció video editing house rules.
 
 ```powershell
 git clone https://github.com/dzama-peter/tisza-video "$HOME\.claude\skills\tisza-video"
+git -C "$HOME\.claude\skills\tisza-video" config core.hooksPath .githooks
 ```
+
+The second line turns on the push hook (once per computer).
 
 ## Update
 
@@ -17,7 +20,7 @@ git -C "$HOME\.claude\skills\tisza-video" pull
 ## Push changes
 
 ```powershell
-git -C "$HOME\.claude\skills	isza-video" add -A; git -C "$HOME\.claude\skills	isza-video" commit -m "update"; git -C "$HOME\.claude\skills	isza-video" push
+git -C "$HOME\.claude\skills\tisza-video" add -A; git -C "$HOME\.claude\skills\tisza-video" commit -m "update"; git -C "$HOME\.claude\skills\tisza-video" push
 ```
 
 Every push rebuilds `tisza-video.zip` on the Desktop and opens claude.ai's Skills settings: upload the zip there
