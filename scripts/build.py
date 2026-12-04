@@ -395,9 +395,10 @@ def build(rid, spec):
     vids, t = [], 0.0
     for i, s in enumerate(segs):
         a, b = s["src"]
+        fade = 'data-fade-out="0.08" ' if i == len(segs) - 1 else ""  # outside the f-string: Python < 3.12 forbids \ there
         vids.append(f'''      <video id="sp{i}" class="clip spv" src="assets/speech.mp4" data-start="{t:.3f}" data-duration="{b - a:.3f}"
         data-media-start="{a - lo:.3f}" data-track-index="0" data-has-audio="true" data-volume="{spec.get("speech_gain", 1)}"
-        {"data-fade-out=\"0.08\" " if i == len(segs) - 1 else ""}playsinline style="z-index:1{zoom_css(s.get("zoom"))}"></video>''')
+        {fade}playsinline style="z-index:1{zoom_css(s.get("zoom"))}"></video>''')
         t += b - a
     # tail: the shot keeps playing at normal speed, muted, under the wipe (from tail_src if the speaker moves on)
     vids.append(f'''      <video id="sptail" class="clip spv" src="assets/speech.mp4" data-start="{t:.3f}" data-duration="{tail + 0.1:.3f}"
