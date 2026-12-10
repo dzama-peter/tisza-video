@@ -5,8 +5,8 @@
   python sound_search.py get <id> --out <job>/work --name tear
 
 search lists candidates and downloads nothing. get downloads one into --out (never overwrites), checks it with
-ffprobe and writes its provenance next to it: through sfxwright when installed (<file>.sfx.json), else
-<file>.source.json. NC, ND and SA licences are never offered: these videos are published and edited.
+ffprobe and writes its provenance next to it: <file>.source.json (licence version, ready credit line), plus
+<file>.sfx.json when sfxwright is installed. NC, ND and SA licences are never offered: these videos are published and edited.
 
 The search words are sent to api.openverse.org: describe the sound only, never a name, a topic of the job or
 anything from the footage. No account or key; anonymous requests are rate limited.
@@ -75,25 +75,28 @@ def find_sfxwright():
 
 
 def record(path, item):
-    """Provenance beside the file. Returns the name of the record written."""
-    sfx = find_sfxwright()
+    """Provenance beside the file. <file>.source.json is always written: it keeps the licence version and
+    Openverse's ready credit line, which sfxwright's record does not. Returns the records written."""
     title = item.get("title") or "untitled"
-    if is_preview(item):
-        title += " (lossy preview)"
     licence = LICENCES[item["license"]]
+    with open(path + ".source.json", "w", encoding="utf-8") as f:
+        json.dump({"licence": licence, "licence_version": item.get("license_version"),
+                   "licence_url": item.get("license_url"), "title": title, "author": item.get("creator"),
+                   "url": item.get("foreign_landing_url"), "attribution": item.get("attribution"),
+                   "preview": is_preview(item)}, f, ensure_ascii=False, indent=1)
+    written = [path + ".source.json"]
+    sfx = find_sfxwright()
     if sfx:  # --opt=value, so a title that starts with "-" is not read as an option
         r = subprocess.run([sys.executable, "-B", sfx, "library", path, f"--licence={licence}", "--type=library",
-                            f"--library=Openverse/{item.get('source')}", f"--title={title}",
+                            f"--library=Openverse/{item.get('source')}",
+                            f"--title={title}{' (lossy preview)' if is_preview(item) else ''}",
                             f"--author={item.get('creator') or 'unknown'}",
                             f"--url={item.get('foreign_landing_url') or ''}"], capture_output=True, text=True)
         if r.returncode == 0:
-            return path + ".sfx.json"
-        print(f"sfxwright could not record it: {(r.stdout + r.stderr).strip()}")
-    with open(path + ".source.json", "w", encoding="utf-8") as f:
-        json.dump({"licence": licence, "title": title, "author": item.get("creator"),
-                   "url": item.get("foreign_landing_url"), "attribution": item.get("attribution")},
-                  f, ensure_ascii=False, indent=1)
-    return path + ".source.json"
+            written.append(path + ".sfx.json")
+        else:
+            print(f"sfxwright could not record it: {(r.stdout + r.stderr).strip()}")
+    return written
 
 
 def get(a):
@@ -120,8 +123,8 @@ def get(a):
     if probe.returncode or not probe.stdout.strip():
         os.remove(path)
         raise SystemExit("the download is not a playable audio file; removed")
-    side = record(path, item)
-    print(f"saved {path}\nrecord {side}")
+    written = record(path, item)
+    print(f"saved {path}\nrecord {', '.join(written)}")
     if is_preview(item):
         print(f"LOSSY PREVIEW: the original is at {item.get('foreign_landing_url')}")
     if item["license"] == "by":
