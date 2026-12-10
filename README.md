@@ -11,6 +11,15 @@ git -C "$HOME\.claude\skills\tisza-video" config core.hooksPath .githooks
 
 The second line turns on the push hook (once per computer).
 
+## Optional plugins
+
+The skill works without them and uses them when installed:
+
+- **sfxwright** (make, check and licence-track sound effects): in Claude Code, `/plugin marketplace add https://github.com/m4bwav/sfxwright.git`, then `/plugin install sfxwright@sfxwright`.
+- **earshot** (audible cue when a preview or render is ready): add it from the Claude app's plugin list.
+
+`scripts/sound_search.py` searches [Openverse](https://openverse.org) for CC0 / CC BY sounds; it needs no key.
+
 ## Update
 
 ```powershell
