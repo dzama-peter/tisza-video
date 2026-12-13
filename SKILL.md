@@ -1,11 +1,11 @@
 ---
 name: tisza-video
-description: TISZA-frakció video editing house rules — cutting MPs' parliament speeches into vertical Reels/Shorts, and making creative videos for MPs (talking to camera, constituency events and visits, explainers with motion graphics, street interviews, trend and meme formats, or any scripted video with an editorial guide) with brand-correct captions, logo, name insert, graphics, music, sound and the official outro, plus the Hungarian post copy. Use this whenever the user wants to edit, cut, caption, subtitle, brand, render or review a video for TISZA, the Tisza-frakció, a TISZA MP (képviselő), a parliament speech (felszólalás), a constituency video, an explainer, a script to shoot or edit, or a Reel/short/story for a political Facebook or Instagram page in this brand — even if they only say "make reels from this speech", "cut this into shorts", "add the logo and outro" or "write the post for this clip". Works together with the hyperframes skill (it supplies the how; this supplies the brand and editorial rules).
+description: TISZA-frakció video editing house rules — cutting MPs' parliament speeches into vertical Reels/Shorts, and making creative videos for MPs (talking to camera, constituency events and visits, explainers with motion graphics, street interviews, trend and meme formats, or any scripted video with an editorial guide) with brand-correct captions, logo, name insert, graphics, music, sound and the official outro, plus the Hungarian post copy, and turning a long video into scripted, high-retention reels (moment scoring, hooks, beat sheets, growth levers). Use this whenever the user wants to edit, cut, caption, subtitle, brand, render or review a video for TISZA, the Tisza-frakció, a TISZA MP (képviselő), a parliament speech (felszólalás), a constituency video, an explainer, a script to shoot or edit, or a Reel/short/story for a political Facebook or Instagram page in this brand — even if they only say "make reels from this speech", "cut this into shorts", "add the logo and outro" or "write the post for this clip". Works together with the hyperframes skill (it supplies the how; this supplies the brand and editorial rules).
 ---
 
 # TISZA-frakció video editing
 
-§0–§10 (with §4A on motion craft) apply to every video; parliament speeches follow them as written, and creative videos follow §11 on top of them. These rules come from the TISZA-frakció brandbook (*Tartalomkészítő képzés*) and from the corrections the communications team made on real reels. Where the brandbook and the team's later instructions differ, the team's instructions win (they are marked "team decision").
+§0–§10 (with §0A on scripting from content and §4A on motion craft) apply to every video; parliament speeches follow them as written, and creative videos follow §11 on top of them. These rules come from the TISZA-frakció brandbook (*Tartalomkészítő képzés*) and from the corrections the communications team made on real reels. Where the brandbook and the team's later instructions differ, the team's instructions win (they are marked "team decision").
 
 The video craft itself (compositions, timelines, rendering, checks) follows the **hyperframes** skill. Load it first; this skill tells you what the result must look like and how to judge it.
 
@@ -15,9 +15,90 @@ The video craft itself (compositions, timelines, rendering, checks) follows the 
 2. **Check the brief against what was actually said.** Briefs are often written from memory and quote sentences, triads or numbers that are not in the speech. Never put words in the speaker's mouth — not in captions, cards or post copy. If the brief's line does not exist, use the real line and tell the user what changed and why.
 3. **Ask once for what you cannot know**: the speaker's exact name and title for the insert (the user often sends it as "Name - Title"; use their title as given — it may be a committee, a ministry or Miniszterelnök, not always *Országgyűlési képviselő*), and anything the brief leaves to "send me later".
 4. **Normalise the source before editing:** convert it once to constant frame rate at the source's own rate (usually 25 fps for the parliament feed; don't convert 25 → 30, it judders) with short GOPs, so seeking in the composition is frame-exact. Stabilise handheld footage (e.g. ffmpeg `vidstab`) when it shakes.
-5. **Plan the visuals before building anything.** Next to the cut list, write the graphics-per-beat table: one row per sentence or 2–3 s, with the visual that carries it (kinetic text, number counter, drawn chart, route/timeline, icon, stamp, map, split-screen, footage punch-in) and its sound. A new visual or visual change at least every 3 s; no row says "caption only" twice in a row. Before hand-building a transition, title, chart, map or kinetic-type effect, search the **hyperframes-registry** skill for a ready-made block and adapt it to the brand (§4A). Load `media-use` for icons, cut-outs and generated stills.
+5. **Plan the visuals before building anything**, from the approved script's beat sheet (§0A). Next to the cut list, write the graphics-per-beat table: one row per sentence or 2–3 s, with the visual that carries it (kinetic text, number counter, drawn chart, route/timeline, icon, stamp, map, split-screen, footage punch-in) and its sound. A new visual or visual change at least every 3 s; no row says "caption only" twice in a row. Before hand-building a transition, title, chart, map or kinetic-type effect, search the **hyperframes-registry** skill for a ready-made block and adapt it to the brand (§4A). Load `media-use` for icons, cut-outs and generated stills.
 6. **Always show a preview and wait for the user's OK before the final render** (snapshots or a low-res draft with the cut list, the graphics-per-beat table, the music shortlist (§6) and timings). The user listens first and returns timestamped notes.
 7. **Audible cue (earshot plugin, when installed):** the user may be away while things run. Play one cue when a preview is ready for their OK and one when a final render is handed over: load the `earshot` skill and take the "Base directory" it shows (not the folder named in its text), then run `python "<base>/scripts/play.py" notification </dev/null` (preview) or the same with `task-completed` (render). Keep the `</dev/null`: the script reads stdin. It follows their earshot settings, so don't pass `--test` or change its config. Skip silently if earshot is absent. Its sounds are interface signals: never put them in a video.
+
+## 0A. Script from content: planning reels people cannot scroll past
+
+Do this after the transcript is checked (§0 steps 1–2) and **before** any cut, graphic or music is planned. It turns a long video into a small set of scripted reels, and the script is what the user approves. Two goals, in this order: **the reel is watched to the end and rewatched** (watch-through is the main thing short-form platforms reward), and **it is passed on or followed** (shares, saves, follows are what turn views into natural growth, not paid reach). Everything below serves those two, inside the brand and truthfulness rules (§1, §11). These are craft heuristics, not platform guarantees: say so if asked, and use real analytics to correct them (step 11).
+
+### 1. Define the job of each reel first
+Write one line per reel before looking for clips: **who it is for** (a group of real people, e.g. nurses in the constituency, parents of school-age children), **what they will feel or learn**, and **what they should do next** (send it to someone, save it, follow, comment an honest answer). A reel without a named viewer and a next action is not made yet. One reel, one message (§1).
+
+### 2. Mine the moments (scorecard, not gut feeling)
+Go through the whole transcript and list every candidate passage with timecodes (a sentence to a short paragraph, 8–45 s of speech). Score each 0–3 on:
+| Criterion | 3 means |
+|---|---|
+| **Hook strength** | opens with a surprise, a hard number, a direct claim, a question the viewer already has, or a conflict, within its first 1.5 s |
+| **Stands alone** | a stranger understands it with no context from the rest of the video; no "as I said before", no unexplained names |
+| **Stakes / emotion** | something real is at risk or gained for real people (money, health, time, dignity), felt not just stated |
+| **Concrete proof** | a number with an official source (§1), a named place, a story with a person, a before/after |
+| **Payoff** | the passage ends on a resolution, a turn, a promise or a punchline, not mid-argument |
+| **Shareability** | someone would send it to a specific person ("this is about your mum", "you need to hear this") |
+Keep passages scoring **≥ 12/18 with Hook ≥ 2 and Stands alone ≥ 2**. Cut the rest, even if the speaker is proud of them. Ceremonial parts, thanks, procedure and long lead-ins score low by definition. List what you rejected and why in one line each, so the user can overrule you.
+
+### 3. The stand-alone test
+For each kept passage, read it cold as if it were the first thing you ever saw from this person. Three questions: *Who is talking about what? Why should I care in 3 seconds? Is there a reason to stay until the end?* If one answer is no, fix it with an on-screen context card, a re-ordered opening, or a different passage. Never fix it by changing what was said (§0 step 2).
+
+### 4. Hook craft (the first 3 seconds decide the reel)
+The hook is **three things at once in the first 1.5 s**: a line the speaker says (or a text on screen), a visual that moves, and a sound accent. They must say the same thing. No logo sting, no greeting, no "Tisztelt Ház", no throat-clearing, no fade-in from black (§4 cover rule).
+Hook patterns that work, pick the one that is *true to the passage*:
+- **The number**: a surprising figure said or shown first ("10-ből 7 nő nem jut el...") and then explained.
+- **The claim**: the boldest honest sentence of the passage, first, then the explanation.
+- **The question the viewer already has**: "Miért tart 8 hónapig egy időpont?" answered by the passage.
+- **The contrast**: before/after, promise/reality, "ők mondták / mi csináltuk" (only with sources).
+- **The stakes**: what the viewer loses or gains, in their words, in ≤ 7 words.
+- **The open scene**: start on the result or the place, not the arrival (events, §11).
+- **The pattern break**: a hard visual or sound change on the first frame (a stamp, a snap zoom) when the words alone are soft.
+Rules: the on-screen hook is ≤ 7 words, Poppins 800 caps, one coloured word; it must be answerable by the reel (a hook the reel doesn't pay off is bait and burns trust); **write three hook options per reel**, each using only words actually spoken or a faithful paraphrase, then pick one and say why. Cover/frame 0 uses the same hook (§4).
+
+### 5. Beat sheet: retention is designed, not hoped for
+Every reel gets a beat sheet with a time for each beat. Default budgets:
+| Reel length | Hook | Setup | Escalation | Payoff | Beats |
+|---|---|---|---|---|---|
+| 15–20 s | 0–2 s | 2–6 s | 6–14 s | 14–18 s | 4–5 |
+| 30–45 s | 0–3 s | 3–10 s | 10–32 s (2–3 turns) | last 6–8 s | 6–9 |
+| 45–60 s | 0–3 s | 3–12 s | 12–45 s (3–4 turns) | last 8–10 s | 9–12 |
+Per beat write: source timecode, the line (verbatim), the visual (§4A), the sound (§6), and **the reason to keep watching** (what question is open, what is about to be revealed).
+Mechanics to build in:
+- **Open a loop in the first 5 s and close it only in the payoff.** The hook promises, the setup deepens it ("and it gets worse / and here is the surprising part"), the payoff delivers. Do not answer the hook before the last third.
+- **A re-hook every 5–8 s**: a new fact, a turn ("de..."), a number landing, a visual change, a sound hit. Mark each on the beat sheet. If a stretch of 8 s has none, cut it or add one.
+- **Cut for pace**: remove pauses, fillers, repeated points and the sentence that restates the previous one (§1 filler rule). Target a spoken pace of about 3 words per second after cuts; if the speaker is slow, tighten the gaps to ~0.15 s, don't speed the audio.
+- **Pattern interrupts** (picture or sound changes) at the re-hooks, from the §4A vocabulary: punch-in, kinetic card, number counter, drawn chart, wipe, SFX hit. Alternate framing 100%/~112% on jump cuts.
+- **Place the payoff late and land the ending hard.** The last words are the strongest line of the reel, then straight into the outro wipe (§5). No wind-down, no "thank you", no summary after the payoff.
+- **Per §11, end on the positive goal**, never on the problem: the payoff of a problem reel is the turn toward what we do or what the people will get.
+- **Loop-friendly ending:** where the last line can echo the first (a callback to the hook word or number) do it, so a replay feels seamless; the outro stays as is.
+
+### 6. Collage rules (when no single passage is enough)
+Use a collage only when the story needs two or more passages (a claim here, its proof there). Rules: order the pieces by the story, not by the source timeline; each piece is a complete thought (never cut mid-sentence); the **seam is designed**: a card, a wipe or a punch-in plus a sound, and the next piece starts on a new idea; never join pieces so that the speaker seems to say something new (§0 step 2, §1); mark in the script that pieces were reordered; keep the same camera/crop logic (§5 fixed framing); a collage is still one message.
+
+### 7. One source, several reels: make a portfolio, not clones
+From one long video plan **3–6 reels with different jobs**, not the same point six times: a number/fact reel, an emotion/story reel, a local-impact reel, a "what we will do" reel, one bold-claim reel. Each one uses a different hook pattern and a different main visual device so the feed does not look repetitive. State which reel is the **lead** (best for a cold audience) and post order. If two reels cover the same passage, merge them. Where a topic has depth, mark reels as a series (same graphic look, "1/3" style cue only when the user wants it) so a viewer of one is pulled to the next.
+
+### 8. Growth levers (pick one per reel and design for it)
+- **Send-to-someone**: useful or personal ("ezt küldd el annak, aki...").
+- **Save**: a clear fact, checklist or deadline people will want later; make the one number or rule big and readable for 2 s.
+- **Identity / pride**: "this is about us / our town / our profession", with the local angle (§11) in the first 5 s.
+- **Follow**: the reel makes a promise that continues ("a következő részben...") only when a next part really exists.
+- **Comment**: end the post copy with one honest, specific question the viewers can answer from their own life, never "comment YES if you agree" or any engagement bait (§9).
+Never trade truth for reach: no outrage built on unsourced claims, no cropped quote that changes meaning, no manufactured controversy. Natural growth is trust: a viewer who finds the reel accurate once follows, and one who is misled once does not return.
+
+### 9. Truthfulness and brand check on the script
+Before sign-off every quoted line and number in the script is checked against the transcript and a source (§1); opponents' names and claims are sourced; no real poster or campaign material; no invented quote in a hook, card or caption (§0 step 2). If the best hook needs a number you cannot source, use the next hook option.
+
+### 10. The script document and sign-off
+Write one file per reel, `<job>/work/scripts/N_topic.md`, and show the user a summary table first. Required fields:
+- **Viewer and next action** (step 1); **growth lever** (step 8); **lead / series position** (step 7).
+- **Hook options (3)** with the pick and the reason; **one-sentence story**; **ending line**.
+- **Beat sheet** (step 5): time, source timecode, verbatim line, visual, sound, reason to keep watching; re-hooks marked; collage seams marked.
+- **Scorecard** of the moment(s) and anything rejected.
+- **Truthfulness table:** each line/number → transcript time → official source or "a felszólalásban idézett adat".
+- **Music brief** (§6) and **post copy draft** (§9).
+The user approves or edits the script (a changed hook or reordered beat is a new version). Only then do §0 step 5 (graphics-per-beat table, taken from the beat sheet), the cut and the build start.
+
+### 11. Close the loop with real numbers
+After posting, ask the user for each reel's analytics (typically available in Meta Business Suite / YouTube Studio): **3-second hold rate** (how many stay past the hook), **average watch time and % watched**, **completion rate**, **replays**, **shares, saves, follows from the reel**, and the top drop-off second if shown. Append them to `<job>/learnings.md` with the reel's hook pattern, length, growth lever and music, and a one-line reading ("hook lost 60% in 2 s: the number came too late"). Before the next batch, read that file and change the plan accordingly: a weak 3-second hold means rework the hook, a drop at a certain beat means cut or re-hook there, many shares but low completion means the idea is good and the pacing is slow. Never claim a reel will perform; state what you changed and why.
 
 ## 1. Editorial rules
 
@@ -171,7 +252,7 @@ Talking to camera, constituency events and visits, explainers, street interviews
 
 **What is freer, and expected to be bolder:** creative videos should look like current top short-form content: full-frame kinetic type, big numbers, drawn charts and routes (§4A), a faster rhythm, hard hooks. Keep the brand colours and typeface; do not keep the calm look of the parliament reels. Pacing, layout, graphics, music energy and the number of sound effects are all free. Graphics may sit anywhere outside the face and the platform UI zones; cuts every 1–3 s are fine; music may be upbeat or trending; effects may follow every visible action, still gentler on health and social topics.
 
-**A script or editorial guide is the brief.** Follow it shot by shot. Where it conflicts with these rules (brand colours, unsourced numbers, an unlicensed track), say so and propose the closest compliant version instead of silently changing it.
+**A script or editorial guide is the brief.** Follow it shot by shot. When there is none, write one from the footage or topic per §0A and get it approved first. Where it conflicts with these rules (brand colours, unsourced numbers, an unlicensed track), say so and propose the closest compliant version instead of silently changing it.
 
 **Story (brandbook „szendvicskommunikáció”):** problem or legacy → what we do → the positive goal people will feel, and always what it means locally (the town, the constituency, the people there). Hook in the first 1–2 seconds; end on the positive goal, never on the problem.
 
