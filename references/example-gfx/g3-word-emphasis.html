@@ -1,0 +1,29 @@
+<template>
+  <!-- G3 word-synced emphasis card: each word lands on the beat it is spoken (times from the transcript),
+       the keyword gets a cyan highlighter sweep and a punch, the rest dims. Use for the line that carries the reel. -->
+  <style>
+    #root { position: absolute; inset: 0; pointer-events: none; font-family: 'Poppins', sans-serif; color: #fff; }
+    #g3 { position: absolute; inset: 0; background: #0E163D; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 0 28px; padding: 0 70px; text-transform: uppercase; }
+    .w { position: relative; display: inline-block; overflow: hidden; font-size: 118px; font-weight: 800; line-height: 1.25; }
+    .w i { display: block; font-style: normal; position: relative; z-index: 1; }
+    .w.key { overflow: visible; color: #0E163D; }
+    .hl { position: absolute; left: -14px; right: -14px; top: 12px; bottom: 12px; background: #88E8FF; border-radius: 14px; transform: scaleX(0); transform-origin: left center; }
+  </style>
+  <div id="root" data-composition-id="gfx" data-width="1080" data-height="1920">
+    <div id="g3" class="clip" data-start="{{t:30.00}}" data-duration="3.2">
+      <span class="w" id="w1"><i>Ez</i></span><span class="w" id="w2"><i>nem</i></span><span class="w" id="w3"><i>csak</i></span>
+      <span class="w key" id="w4"><b class="hl" id="hl4"></b><i>pénz</i></span><span class="w" id="w5"><i>kérdése</i></span>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const times = [{{t:30.05}}, {{t:30.30}}, {{t:30.55}}, {{t:30.95}}, {{t:31.30}}];   // word starts in the speech
+    times.forEach((t, i) => tl.fromTo("#w" + (i + 1) + " i", { yPercent: 115 }, { yPercent: 0, duration: 0.32, ease: "expo.out" }, t));
+    tl.fromTo("#g3", { clipPath: "circle(0% at 50% 50%)" }, { clipPath: "circle(75% at 50% 50%)", duration: 0.45, ease: "power3.out" }, {{t:30.00}});
+    tl.to("#hl4", { scaleX: 1, duration: 0.3, ease: "power3.out" }, {{t:30.95}});                                 // highlighter sweep
+    tl.fromTo("#w4", { scale: 1.35 }, { scale: 1, duration: 0.5, ease: "elastic.out(1, 0.5)" }, {{t:30.95}});     // the punch on the keyword
+    tl.to("#w1 i,#w2 i,#w3 i,#w5 i", { opacity: 0.45, duration: 0.3, ease: "power2.out" }, {{t:31.5}});
+    tl.to("#g3", { clipPath: "circle(0% at 50% 50%)", duration: 0.3, ease: "power3.in" }, {{t:32.9}});
+    window.__timelines["gfx"] = tl;
+  </script>
+</template>

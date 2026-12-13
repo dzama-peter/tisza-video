@@ -286,32 +286,14 @@ def captions_html(groups):
 """
 
 
-INSERT_HTML = """<template>
-  <style>
-    #root { position: absolute; inset: 0; pointer-events: none; }
-    #ins { position: absolute; left: 56px; top: 1192px; display: flex; align-items: stretch; opacity: 0; }
-    #ins-bar { width: 10px; background: #88E8FF; }
-    #ins-box { background: #0E163D; padding: 14px 30px 16px 24px; }
-    #ins-name { font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 42px; color: #fff; line-height: 1.1; }
-    #ins-title { font-family: 'Poppins', sans-serif; font-weight: 400; font-size: 28px; color: #88E8FF; line-height: 1.3; margin-top: 2px; }
-  </style>
-  <div id="root" data-composition-id="insert" data-width="1080" data-height="1920">
-    <div id="ins" class="clip" data-start="0" data-duration="__DUR__">
-      <div id="ins-bar"></div>
-      <div id="ins-box">
-        <div id="ins-name" data-var-text="speakerName">__NAME__</div>
-        <div id="ins-title" data-var-text="speakerTitle">__TITLE__</div>
-      </div>
-    </div>
-  </div>
-  <script>
-    const tl = gsap.timeline({ paused: true });
-    tl.fromTo("#ins", { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 0);
-    tl.to("#ins", { opacity: 0, x: -20, duration: 0.35, ease: "power2.in" }, __DUR__ - 0.4);
-    window.__timelines["insert"] = tl;
-  </script>
-</template>
-"""
+def insert_html():
+    """The name insert: the team's "Lower third NEW" (assets/lower-third/insert-template.html, rebuilt from the
+    Motion template in assets/lower-third/source/). A copy at <job>/work/insert-template.html overrides it."""
+    for d in (ROOT, os.path.join(SKILL_ASSETS, "lower-third")):
+        f = os.path.join(d, "insert-template.html")
+        if os.path.exists(f):
+            return open(f, encoding="utf-8").read()
+    raise SystemExit("insert-template.html not found (expected in assets/lower-third/)")
 
 
 def src2out(segs, t):
@@ -387,9 +369,9 @@ def build(rid, spec):
                         "-af", f"loudnorm=I=-30:TP=-6:LRA=7,afade=t=in:d=3:curve=qsin,afade=t=out:st={n - 3.5:.3f}:d=3.5:curve=qsin",
                         "-ar", "48000", "-c:a", "aac", "-b:a", "160k", os.path.join(proj, "assets", m["file"])], check=True)
     open(os.path.join(proj, "compositions", "captions.html"), "w", encoding="utf-8").write(captions_html(groups))
-    ins_len = spec.get("insert_len", 3.2)
+    ins_len = spec.get("insert_len", 4.6)  # the lower third needs >= 3.5 s (in 2 s, hold, out 1 s)
     open(os.path.join(proj, "compositions", "insert.html"), "w", encoding="utf-8").write(
-        INSERT_HTML.replace("__DUR__", f"{ins_len}").replace("__NAME__", html.escape(NAME)).replace("__TITLE__", html.escape(TITLE)))
+        insert_html().replace("__DUR__", f"{ins_len}").replace("__NAME__", html.escape(NAME)).replace("__TITLE__", html.escape(TITLE)))
 
     # speech: one <video> per segment, butted together (no gaps)
     vids, t = [], 0.0

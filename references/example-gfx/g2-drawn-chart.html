@@ -1,0 +1,39 @@
+<template>
+  <!-- G2 draw-on comparison: two bars grow with different easing, values tick up, the gap between them is
+       called out by a bracket that draws in, then the bad bar pulses red. One number per bar, source on screen. -->
+  <style>
+    #root { position: absolute; inset: 0; pointer-events: none; font-family: 'Poppins', sans-serif; color: #fff; }
+    #g2 { position: absolute; left: 60px; right: 60px; top: 720px; height: 330px; background: #0E163D; border-radius: 28px; overflow: hidden; }
+    .row { position: absolute; left: 36px; right: 36px; height: 78px; }
+    #g2-r1 { top: 54px; } #g2-r2 { top: 170px; }
+    .lb { position: absolute; top: -34px; left: 0; font-size: 26px; font-weight: 700; text-transform: uppercase; color: #D7D6D4; }
+    .bar { position: absolute; left: 0; top: 0; height: 78px; border-radius: 39px; transform-origin: left center; }
+    #g2-b1 { width: 22%; background: #88E8FF; } #g2-b2 { width: 100%; background: #ED4551; }
+    .val { position: absolute; top: 0; height: 78px; line-height: 78px; font-size: 52px; font-weight: 800; }
+    #g2-v1 { left: calc(22% + 20px); color: #88E8FF; } #g2-v2 { right: 28px; color: #fff; }
+    #g2-src { position: absolute; left: 36px; bottom: 14px; font-size: 22px; color: #D7D6D4; }
+  </style>
+  <div id="root" data-composition-id="gfx" data-width="1080" data-height="1920">
+    <div id="g2" class="clip" data-start="{{t:20.00}}" data-duration="4.6">
+      <div id="g2-r1" class="row"><div class="lb">Megelőzés</div><div id="g2-b1" class="bar"></div><div id="g2-v1" class="val"><span id="g2-n1">0</span> Ft</div></div>
+      <div id="g2-r2" class="row"><div class="lb">Kezelés</div><div id="g2-b2" class="bar"></div><div id="g2-v2" class="val"><span id="g2-n2">0</span> Ft</div></div>
+      <div id="g2-src">Forrás: példa (a valós adatnál hivatalos forrás + év)</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const T = {{t:20.00}};
+    const tick = (id, to, dur, at) => { const o = { v: 0 };
+      tl.to(o, { v: to, duration: dur, ease: "power3.out", onUpdate: () => { document.getElementById(id).textContent = Math.round(o.v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " "); } }, at); };
+    tl.fromTo("#g2", { y: 120, opacity: 0, scale: 0.94 }, { y: 0, opacity: 1, scale: 1, duration: 0.5, ease: "back.out(1.5)" }, T);
+    tl.fromTo("#g2-b1", { scaleX: 0 }, { scaleX: 1, duration: 0.7, ease: "expo.out" }, T + 0.3);
+    tl.fromTo("#g2-v1", { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.4, ease: "power2.out" }, T + 0.6);
+    tick("g2-n1", 10000, 0.8, T + 0.3);
+    tl.fromTo("#g2-b2", { scaleX: 0 }, { scaleX: 1, duration: 1.5, ease: "power3.inOut" }, T + 1.3);   // slow build = tension
+    tl.fromTo("#g2-v2", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(2.4)", transformOrigin: "right center" }, T + 2.5);
+    tick("g2-n2", 340000, 1.4, T + 1.3);
+    tl.to("#g2-b2", { filter: "brightness(1.35)", duration: 0.25, yoyo: true, repeat: 3, ease: "sine.inOut" }, T + 2.9);   // the harmful bar pulses
+    tl.to("#g2", { y: 60, opacity: 0, duration: 0.3, ease: "power3.in" }, T + 4.25);
+    window.__timelines["gfx"] = tl;
+  </script>
+</template>

@@ -1,0 +1,41 @@
+<template>
+  <!-- G4 route / timeline: an SVG path draws itself, a dot travels along it, stops pop with back.out and their
+       labels slide in as they are mentioned. Works for "from A to B", years of a process, steps of a chain. -->
+  <style>
+    #root { position: absolute; inset: 0; pointer-events: none; font-family: 'Poppins', sans-serif; color: #fff; }
+    #g4 { position: absolute; left: 60px; right: 60px; top: 700px; height: 330px; background: #0E163D; border-radius: 28px; overflow: hidden; }
+    .stop { position: absolute; top: 205px; width: 200px; margin-left: -100px; text-align: center; font-size: 30px; font-weight: 700; text-transform: uppercase; line-height: 1.15; }
+    .stop small { display: block; font-size: 22px; font-weight: 400; color: #88E8FF; text-transform: none; margin-top: 4px; }
+  </style>
+  <div id="root" data-composition-id="gfx" data-width="1080" data-height="1920">
+    <div id="g4" class="clip" data-start="{{t:40.00}}" data-duration="5.0">
+      <svg width="960" height="330" viewBox="0 0 960 330" style="position:absolute;left:0;top:0">
+        <path id="g4-path" d="M110 150 C 260 40, 380 260, 480 150 S 700 60, 850 150" fill="none" stroke="#253BA3" stroke-width="10" stroke-linecap="round"/>
+        <path id="g4-draw" d="M110 150 C 260 40, 380 260, 480 150 S 700 60, 850 150" fill="none" stroke="#88E8FF" stroke-width="10" stroke-linecap="round"/>
+        <circle id="g4-s1" cx="110" cy="150" r="22" fill="#88E8FF"/><circle id="g4-s2" cx="480" cy="150" r="22" fill="#88E8FF"/><circle id="g4-s3" cx="850" cy="150" r="22" fill="#24B573"/>
+        <circle id="g4-dot" r="14" fill="#fff"/>
+      </svg>
+      <div id="g4-l1" class="stop" style="left:110px">Beadás<small>2023. január</small></div>
+      <div id="g4-l2" class="stop" style="left:480px">Elbírálás<small>6 hónap</small></div>
+      <div id="g4-l3" class="stop" style="left:850px">Döntés<small>2024. február</small></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const T = {{t:40.00}};
+    const P = document.getElementById("g4-path"), L = P.getTotalLength(), D = document.getElementById("g4-draw"), dot = document.getElementById("g4-dot");
+    D.style.strokeDasharray = L; D.style.strokeDashoffset = L;
+    const prog = { p: 0 };
+    tl.fromTo("#g4", { y: 100, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "expo.out" }, T);
+    tl.to(prog, { p: 1, duration: 3.2, ease: "power1.inOut", onUpdate: () => {
+        D.style.strokeDashoffset = L * (1 - prog.p);
+        const pt = P.getPointAtLength(L * prog.p); dot.setAttribute("cx", pt.x); dot.setAttribute("cy", pt.y); } }, T + 0.4);
+    [["s1", 0.4, "l1"], ["s2", 1.9, "l2"], ["s3", 3.5, "l3"]].forEach(([s, at, l]) => {
+      tl.fromTo("#g4-" + s, { scale: 0, transformOrigin: "50% 50%" }, { scale: 1, duration: 0.45, ease: "back.out(3)" }, T + at);
+      tl.fromTo("#g4-" + l, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, T + at + 0.1);
+    });
+    tl.to("#g4-s3", { scale: 1.35, duration: 0.35, yoyo: true, repeat: 1, ease: "sine.inOut", transformOrigin: "50% 50%" }, T + 3.9);
+    tl.to("#g4", { y: 60, opacity: 0, duration: 0.3, ease: "power3.in" }, T + 4.7);
+    window.__timelines["gfx"] = tl;
+  </script>
+</template>
