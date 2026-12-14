@@ -1,4 +1,6 @@
 .githooks export-ignore
+# claude.ai treats a zip with a plugin manifest as a plugin, so the zip stays a plain skill
+.claude-plugin export-ignore
 .gitattributes export-ignore
 .gitignore export-ignore
 README.md export-ignore

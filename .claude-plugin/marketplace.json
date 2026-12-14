@@ -1,0 +1,7 @@
+{
+  "name": "tisza-video",
+  "owner": { "name": "dzama-peter" },
+  "plugins": [
+    { "name": "tisza-video", "source": "./", "description": "TISZA-frakcio video editing house rules." }
+  ]
+}

@@ -4,6 +4,18 @@ Claude Code skill: TISZA-frakció video editing house rules.
 
 ## Install on a new computer
 
+As a Claude Code plugin (for people who only use the skill):
+
+```
+/plugin marketplace add dzama-peter/tisza-video
+/plugin install tisza-video@tisza-video
+```
+
+Then ask Claude to "set up the tisza-video skill": it runs `setup.ps1` (Windows), which installs FFmpeg, Node.js,
+Python, faster-whisper with the large-v3 model (about 3 GB) and the HyperFrames skills.
+
+As a git clone (for people who change the skill):
+
 ```powershell
 git clone https://github.com/dzama-peter/tisza-video "$HOME\.claude\skills\tisza-video"
 git -C "$HOME\.claude\skills\tisza-video" config core.hooksPath .githooks

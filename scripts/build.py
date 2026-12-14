@@ -14,7 +14,7 @@ Expected layout:
   <job>/work/gfx/<reel-id>.html   graphics layer per reel; {{t:SRC}} / {{t:SRC+off}} = output time of a
                                   source second, {{D}} = outro start, {{rest:SRC}} = time left until {{D}}
   <job>/work/reels.json           one spec per reel (see references/example-reels.json)
-  <job>/work/<sfx>.mp3, music tracks  sfx not found here come from ~/.claude/skills/tisza-video/assets/sfx/
+  <job>/work/<sfx>.mp3, music tracks  sfx not found here come from the skill's assets/sfx/
 
 Spec keys: dir, segments[{src:[a,b], hl:[words], zoom?, raw?, fix_a?, fix_b?}], nocap[[a,b]],
 insert_at[t], logo_off[[a,b]] (full-screen graphics), sfx[{file, at, vol, lane?}],
@@ -22,9 +22,10 @@ music{file, track, offset, at?, vol?}, tail (s of picture under the wipe, defaul
 tail_src (source second of a pause in the same shot, when the speaker gestures or starts the next
 sentence right after the last word).
 
-segments[].src are whisper times of the first word's start and the last word's end. They are snapped
-to real silence in the audio (whisper word ends are often 0.3-1 s early), never into a neighbouring word,
-then aligned to frame boundaries. "raw": true keeps them as given; fix_a / fix_b override one edge by hand.
+segments[].src are whisper times of the first word's start and the last word's end. The start is snapped to
+real silence; the end is found and verified by edges.find_end, so that the last word is heard whole and the
+next one is not; both are aligned outward to frame boundaries. "raw": true keeps them as given (only for edges
+checked with edges.py --check); fix_a / fix_b override one edge by hand.
 Segments butt together: there is no gap support, because a gap shows the navy background as a blue flash.
 
 Per reel it writes <job>/<dir>/index.html (root data-fps = source fps), compositions/{captions,insert,gfx}.html,
@@ -32,13 +33,17 @@ captions.srt, timing.json, and cuts assets/speech.mp4 (denoise + 80 Hz high-pass
 (-30 LUFS, 3 s in / 3.5 s out). Delete assets/speech.mp4 to force a re-cut.
 Then: hyperframes check, snapshot, preview to the user, render -q delivery -o renders/delivery.mp4, finalize.py.
 """
-import json, re, subprocess, sys, os, html, shutil
+import json, math, re, subprocess, sys, os, html, shutil
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ROOT)
-from edges import rms_db, quiet_edge  # noqa: E402
+from edges import rms_db, quiet_edge, find_end, load_audio  # noqa: E402
 BASE = os.path.dirname(ROOT)
-SKILL_ASSETS = os.path.join(os.path.expanduser("~"), ".claude", "skills", "tisza-video", "assets")
+# this script runs from <job>/work/, so the skill's folder comes from skill_dir.txt (plugin installs live elsewhere)
+_PTR = os.path.join(ROOT, "skill_dir.txt")
+SKILL_DIR = (open(_PTR, encoding="utf-8-sig").read().strip() if os.path.exists(_PTR)
+             else os.path.join(os.path.expanduser("~"), ".claude", "skills", "tisza-video"))
+SKILL_ASSETS = os.path.join(SKILL_DIR, "assets")
 W, H = 1080, 1920
 JOB = json.load(open(os.path.join(ROOT, "job.json"), encoding="utf-8"))
 NAME, TITLE = JOB["name"], JOB["title"]
@@ -116,41 +121,51 @@ def rms():
     return _RMS
 
 
-def frame(t):
-    return round(round(t * FPS) / FPS, 4)
+def frame(t, way=round):
+    return round(way(t * FPS - 1e-6 if way is math.ceil else t * FPS + 1e-6) / FPS, 4)
+
+
+def end_frame(b, last):
+    """Round an end up to a frame, or down when rounding up would reach the middle of the next word."""
+    k = words_all.index(last) + 1
+    up = frame(b, math.ceil)
+    if k < len(words_all) and up >= (words_all[k]["s"] + words_all[k]["e"]) / 2:
+        return frame(b, math.floor)
+    return up
 
 
 def snap(segs):
-    """Move each segment edge into real silence without reaching into the neighbouring words, then onto a frame."""
+    """Set each segment edge so no word is cut, then align outward to frames. The end edge is verified by
+    edges.find_end (see there); raw / fix_a / fix_b keep hand-set values, and are warned about when tight."""
     r = rms()
+    audio = load_audio(os.path.join(ROOT, "audio16k.wav"))
     for s in segs:
         if "pad_before" in s:
             raise SystemExit("pad_before is gone: a gap between clips shows the navy background as a blue flash")
-        if s.get("raw"):
-            s["src"] = [frame(x) for x in s["src"]]
-            continue
-        ws = words_in(*s["src"])
+        ws = words_in(*s.get("words", s["src"]))
         if not ws:
             raise SystemExit(f"no words in segment {s['src']}")
-        i0, i1 = words_all.index(ws[0]), words_all.index(ws[-1])
+        if s.get("raw"):
+            a, b = s["src"]
+            if b < ws[-1]["e"] - 0.05:
+                print(f"WARNING: end {b} leaves no room after '{ws[-1]['t']}': run edges.py --check")
+            s["src"] = [frame(a, math.floor), end_frame(b, ws[-1])]
+            continue
+        i0 = words_all.index(ws[0])
         prev_e = words_all[i0 - 1]["e"] if i0 else 0.0
-        next_s = words_all[i1 + 1]["s"] if i1 + 1 < len(words_all) else ws[-1]["e"] + 2
-        qa = quiet_edge(r, ws[0]["s"], -1, limit=0.6)
-        qb = quiet_edge(r, ws[-1]["e"], +1, limit=1.5)
-        a = qa - 0.04 if qa is not None and qa > prev_e - 0.2 else ws[0]["s"] - 0.12
-        b = qb + 0.25 if qb is not None and qb < next_s + 0.2 else ws[-1]["e"] + 0.5
-        a, b = max(a, prev_e + 0.02), min(b, next_s - 0.03)
-        for k, t in ((0, a), (1, b)):  # an edge still inside speech moves to the quietest 10 ms nearby
-            j = int(t * 100)
-            if r[max(0, j - 2):j + 2].max() > -38:
-                lo_i = max(0, j - 20)
-                t = (lo_i + int(r[lo_i:j + 20].argmin())) / 100
-            if k == 0:
-                a = t
-            else:
-                b = t
-        a, b = s.get("fix_a", a), s.get("fix_b", b)
-        s["src"] = [frame(a), frame(b)]
+        a = s.get("fix_a")
+        if a is None:
+            qa = quiet_edge(r, ws[0]["s"], -1, limit=0.6)
+            a = qa - 0.04 if qa is not None and qa > prev_e - 0.2 else ws[0]["s"] - 0.12
+            a = max(a, prev_e + 0.02)
+        b = s.get("fix_b")
+        if b is None:
+            k = words_all.index(ws[-1]) + 1
+            nxt = (words_all[k]["s"] + words_all[k]["e"]) / 2 if k < len(words_all) else None
+            b, status, _ = find_end(r, audio, ws[-1]["e"], ws[-1]["t"], nxt)
+            if status != "clean":
+                print(f"WARNING: end of segment on '{ws[-1]['t']}' is {status} at {b:.2f}: listen to it")
+        s["src"] = [frame(a, math.floor), end_frame(b, ws[-1])]
 
 
 def caption_groups(segments, nocap=()):
@@ -377,7 +392,8 @@ def build(rid, spec):
     vids, t = [], 0.0
     for i, s in enumerate(segs):
         a, b = s["src"]
-        fade = 'data-fade-out="0.08" ' if i == len(segs) - 1 else ""  # outside the f-string: Python < 3.12 forbids \ there
+        # short fades on every clip so a seam never clicks; outside the f-string: Python < 3.12 forbids \ there
+        fade = 'data-fade-in="0.015" data-fade-out="0.04" '
         vids.append(f'''      <video id="sp{i}" class="clip spv" src="assets/speech.mp4" data-start="{t:.3f}" data-duration="{b - a:.3f}"
         data-media-start="{a - lo:.3f}" data-track-index="0" data-has-audio="true" data-volume="{spec.get("speech_gain", 1)}"
         {fade}playsinline style="z-index:1{zoom_css(s.get("zoom"))}"></video>''')
