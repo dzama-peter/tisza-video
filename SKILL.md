@@ -11,7 +11,7 @@ The video craft itself (compositions, timelines, rendering, checks) follows the 
 
 ## Setup (first use on a computer)
 
-Before the first job, run `powershell -ExecutionPolicy Bypass -File "<skill base directory>/setup.ps1" -Check`. If anything is `MISSING`, show the user the list and the download size, and run it again without `-Check` only after they agree. Restart the session if it installed the HyperFrames skills. Transcribe and run every script in `scripts/` with `~/.venvs/tisza-video/Scripts/python.exe`. Windows only: elsewhere install the same items by hand.
+Before the first job, offer the recommended plugins (see "Recommended plugins") and run `powershell -ExecutionPolicy Bypass -File "<skill base directory>/setup.ps1" -Check`. If anything is `MISSING`, show the user the list and the download size, and run it again without `-Check` only after they agree. Restart the session if it installed the HyperFrames skills. Transcribe and run every script in `scripts/` with `~/.venvs/tisza-video/Scripts/python.exe`. Windows only: elsewhere install the same items by hand.
 
 ## 0. Before you cut anything
 
@@ -275,6 +275,17 @@ Talking to camera, constituency events and visits, explainers, street interviews
 - **Street or interview:** the MP's question can appear as a short text card; residents' answers are captioned like speech, with a dash (–) marking a change of speaker. Keep the residents' words as said.
 
 Length: as short as the message allows, at most 90 seconds (brandbook).
+
+## Recommended plugins (recommend installing; use them once installed)
+
+**Recommend, once per session at the first job, every plugin below that is not installed** (earshot, sfxwright, Motion Reel, Remotion, AI Producer by OpusClip; judge by whether its skill is in your skill list). Name each missing one with its one-line benefit from below, and offer the install: in the Claude desktop app, search the plugin catalog (`SearchPlugins`) and show the install card (`SuggestPluginInstall`); elsewhere give the plugin's name to add from the plugin list (sfxwright: see README). Never install anything yourself, never block the job on it, and don't repeat the offer if the user ignored it.
+
+HyperFrames builds and renders every video. These plugins may feed it, never replace it, and none of them changes §1–§10: brand colours, logo, captions, name insert, outro, loudness and the user's approval before the final render stay as written.
+- **Motion Reel**: for a creative video (§11) that needs a showreel-style motion piece, 3-D or a beat-grid-timed sequence. Render its piece as a clip (1080×1920, source frame rate), name the clip in `reels.json`, and let `build.py` cut it in like footage. Do not use its music: music comes from the team playlists (§6).
+- **Remotion** (its skills): reference only, for animation, caption and chart ideas. Do not render with Remotion. To reuse existing Remotion code, use the `remotion-to-hyperframes` skill.
+- **AI Producer by OpusClip**: a cloud editor, so it uploads the footage to a third party. **Ask the user before any upload, name what is uploaded, and never upload without a clear yes.** Use it for ideas on cuts or reframing at most; its output is not a TISZA deliverable.
+- **earshot**: audible cue when a preview or render is ready (§0 step 7), so the user can step away during renders.
+- **sfxwright**: sound effects (§6): checks and licence-tracks effects, and synthesises clicks, whooshes and impacts with no download.
 
 ## Bundled files
 
