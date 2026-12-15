@@ -35,6 +35,9 @@ $steps = @(
     @{ Name = 'Speech model large-v3 (about 3 GB)'
        Test = { Test-Py "from faster_whisper import download_model; download_model('large-v3', local_files_only=True)" }
        Install = { & $py -c "from faster_whisper import download_model; download_model('large-v3')" } },
+    @{ Name = 'yt-dlp (music from the team playlists)'
+       Test = { Test-Cmd yt-dlp }
+       Install = { Install-App 'yt-dlp.yt-dlp' } },
     @{ Name = 'HyperFrames skills'
        Test = { Test-Path (Join-Path $HOME '.claude\skills\hyperframes\SKILL.md') }
        Install = { npx --yes hyperframes skills } }

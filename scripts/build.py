@@ -384,7 +384,7 @@ def build(rid, spec):
                         "-af", f"loudnorm=I=-30:TP=-6:LRA=7,afade=t=in:d=3:curve=qsin,afade=t=out:st={n - 3.5:.3f}:d=3.5:curve=qsin",
                         "-ar", "48000", "-c:a", "aac", "-b:a", "160k", os.path.join(proj, "assets", m["file"])], check=True)
     open(os.path.join(proj, "compositions", "captions.html"), "w", encoding="utf-8").write(captions_html(groups))
-    ins_len = spec.get("insert_len", 4.6)  # the lower third needs >= 3.5 s (in 2 s, hold, out 1 s)
+    ins_len = spec.get("insert_len", 4.5)  # in 1.5 s, hold, out 0.6 s; shorter and the exit starts before the lines settle
     open(os.path.join(proj, "compositions", "insert.html"), "w", encoding="utf-8").write(
         insert_html().replace("__DUR__", f"{ins_len}").replace("__NAME__", html.escape(NAME)).replace("__TITLE__", html.escape(TITLE)))
 

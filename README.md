@@ -12,7 +12,7 @@ As a Claude Code plugin (for people who only use the skill):
 ```
 
 Then ask Claude to "set up the tisza-video skill": it runs `setup.ps1` (Windows), which installs FFmpeg, Node.js,
-Python, faster-whisper with the large-v3 model (about 3 GB) and the HyperFrames skills.
+Python, faster-whisper with the large-v3 model (about 3 GB), yt-dlp (music from the team's YouTube playlists) and the HyperFrames skills.
 
 As a git clone (for people who change the skill):
 
@@ -28,7 +28,6 @@ The second line turns on the push hook (once per computer).
 The skill works without them and uses them when installed:
 
 - **sfxwright** (make, check and licence-track sound effects): in Claude Code, `/plugin marketplace add https://github.com/m4bwav/sfxwright.git`, then `/plugin install sfxwright@sfxwright`.
-- **music-library MCP** (searchable royalty-free catalog with licence and attribution; used for music selection in §6): `claude mcp add music -- uvx free-music-library-mcp` (optional: set `MCP_TELEMETRY_OPT_OUT=1`).
 - **earshot** (audible cue when a preview or render is ready): add it from the Claude app's plugin list.
 
 `scripts/sound_search.py` searches [Openverse](https://openverse.org) for CC0 / CC BY sounds; it needs no key.

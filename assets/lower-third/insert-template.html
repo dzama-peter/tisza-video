@@ -1,10 +1,10 @@
 <template>
   <!-- TISZA "Lower third NEW" name insert, rebuilt from the team's Apple Motion template
        (assets/lower-third/source/). Placeholders: __DUR__ (seconds on screen), __NAME__, __TITLE__.
-       Timeline (s): bars wipe in 0-0.8, text slides in 0-0.9, bars collapse to thin lines and text
-       settles 0.87-2.0, hold, then text drops out over the last 0.95 s (needs __DUR__ >= 3.5). -->
+       Timeline (s): bars wipe in 0-0.7, text slides in; bars slide into thin lines above the name and below
+       the title 1.0-1.5; hold; the exit starts 0.6 s before the end (use __DUR__ >= 4.5; shorter cuts the hold). -->
   <style>
-    #root { position: absolute; inset: 0; pointer-events: none; font-family: 'FAIRELumaSans-Bold', 'Poppins', sans-serif; color: #fff; }
+    #root { position: absolute; inset: 0; pointer-events: none; font-family: 'Poppins', sans-serif; color: #fff; }
     .row { position: absolute; left: 64px; display: inline-block; white-space: nowrap; text-transform: uppercase; }
     .bar { position: absolute; inset: 0; background: linear-gradient(90deg, #253BA3 0%, #3B52C4 100%); transform-origin: left top; }
     .txt { position: relative; display: block; transform-origin: left center; }
@@ -12,7 +12,7 @@
     #lt1 .txt { padding: 0 40px; line-height: 96px; font-weight: 700; font-size: 65px; letter-spacing: 0.025em; }
     #lt2 { top: 1468px; height: 54px; }
     #lt2 .bar { transform-origin: left bottom; }
-    #lt2 .txt { padding: 0 34px; line-height: 54px; font-family: 'FAIRELumaSans-Regular', 'Poppins', sans-serif; font-weight: 400; font-size: 32px; letter-spacing: 0.02em; }
+    #lt2 .txt { padding: 0 34px; line-height: 54px; font-family: 'Poppins', sans-serif; font-weight: 400; font-size: 32px; letter-spacing: 0.02em; }
   </style>
   <div id="root" data-composition-id="insert" data-width="1080" data-height="1920">
     <div id="lt" class="clip" data-start="0" data-duration="__DUR__" data-layout-allow-overflow>
@@ -21,22 +21,24 @@
     </div>
   </div>
   <script>
-    const D = __DUR__, X = D - 1.97;           // X = start of the exit (the Motion template drops out 1.97 s before its end)
+    const D = __DUR__;
     const tl = gsap.timeline({ paused: true });
-    // in
-    tl.fromTo("#b1", { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: "expo.out" }, 0);
-    tl.fromTo("#t1", { x: -1200 }, { x: 0, duration: 0.8, ease: "expo.out" }, 0);
-    tl.fromTo("#b2", { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: "expo.out" }, 0.07);
-    tl.fromTo("#t2", { x: -1200 }, { x: 0, duration: 0.8, ease: "expo.out" }, 0.1);
-    // settle: bars collapse to thin lines, text eases from 110% to 90%
-    tl.fromTo("#t1,#t2", { scale: 1.1 }, { scale: 0.9, duration: 1.13, ease: "power2.inOut" }, 0.87);
-    tl.fromTo("#b1", { scaleY: 1, y: 0 }, { scaleY: 0.125, y: -16, duration: 1.13, ease: "power2.inOut" }, 0.87);
-    tl.fromTo("#b2", { scaleY: 1, y: 0 }, { scaleY: 0.13, y: 0, duration: 1.13, ease: "power2.inOut" }, 0.87);
-    // out: text drops away, lines slide down and vanish
-    tl.to("#t2", { y: 350, duration: 0.93, ease: "power1.inOut" }, X - 0.06);
-    tl.to("#t1", { y: 500, duration: 0.94, ease: "power1.inOut" }, X);
-    tl.to("#b1,#b2", { y: "+=420", duration: 0.94, ease: "power1.inOut" }, X);
-    tl.to("#b1,#b2", { opacity: 0, duration: 0.12, ease: "none" }, X + 0.84);
+    // timings and motion follow the team's reference "Lower third NEW vertical.mov"
+    // in: bars wipe from the left, text slides in
+    tl.fromTo("#b1", { scaleX: 0 }, { scaleX: 1, duration: 0.55, ease: "expo.out" }, 0);
+    tl.fromTo("#t1", { x: -1200 }, { x: 0, duration: 0.6, ease: "expo.out" }, 0.05);
+    tl.fromTo("#b2", { scaleX: 0 }, { scaleX: 1, duration: 0.55, ease: "expo.out" }, 0.07);
+    tl.fromTo("#t2", { x: -1200 }, { x: 0, duration: 0.6, ease: "expo.out" }, 0.12);
+    // bars slide into thin lines: one above the name, one below the title; then hold
+    tl.fromTo("#b1", { scaleY: 1, y: 0 }, { scaleY: 0.125, y: -16, duration: 0.5, ease: "power2.inOut" }, 1.0);
+    tl.fromTo("#b2", { scaleY: 1, y: 0 }, { scaleY: 0.22, y: 25, duration: 0.5, ease: "power2.inOut" }, 1.0);
+    // out: everything drops away, the lines vanish on the way (fromTo so any frame seeks the same)
+    const X = D - 0.6;
+    tl.fromTo("#t1", { y: 0 }, { y: 560, duration: 0.55, ease: "power3.in", immediateRender: false }, X);
+    tl.fromTo("#t2", { y: 0 }, { y: 560, duration: 0.5, ease: "power3.in", immediateRender: false }, X);
+    tl.fromTo("#b1", { y: -16 }, { y: 140, duration: 0.35, ease: "power2.in", immediateRender: false }, X);
+    tl.fromTo("#b2", { y: 25 }, { y: 180, duration: 0.35, ease: "power2.in", immediateRender: false }, X);
+    tl.fromTo("#b1,#b2", { opacity: 1 }, { opacity: 0, duration: 0.08, ease: "none", immediateRender: false }, X + 0.3);
     window.__timelines["insert"] = tl;
   </script>
 </template>
